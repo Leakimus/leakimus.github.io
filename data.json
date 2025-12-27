@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "lastUpdate": "2024-12-01T00:00:00.000Z",
+  "exchanges": {
+    "intercambio-navidad-2024": {
+      "id": "intercambio-navidad-2024",
+      "title": "Intercambio Navideño 2024",
+      "createdAt": "2024-11-30T10:00:00.000Z",
+      "adminPassword": "1234",
+      "shareLink": "https://tunombre.github.io/amigo-secreto?exchange=intercambio-navidad-2024",
+      "status": "active",
+      "families": {
+        "family-1": {
+          "name": "Familia Pérez",
+          "members": ["Juan Pérez", "María Pérez", "Carlos Pérez"]
+        },
+        "family-2": {
+          "name": "Familia González",
+          "members": ["Ana González", "Pedro González"]
+        }
+      },
+      "assignments": {
+        "Juan Pérez": {
+          "receiver": "Ana González",
+          "receiverFamily": "family-2",
+          "password": "4827",
+          "viewed": true,
+          "viewedAt": "2024-12-01T15:30:00.000Z"
+        },
+        "María Pérez": {
+          "receiver": "Pedro González",
+          "receiverFamily": "family-2",
+          "password": "7391",
+          "viewed": false,
+          "viewedAt": null
+        }
+      },
+      "participants": ["Juan Pérez", "María Pérez", "Carlos Pérez", "Ana González", "Pedro González"]
+    }
+  }
+}

@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigo Secreto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1f35 0%, #2d3748 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+            margin: 20px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        
+        .button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(66, 153, 225, 0.3);
+        }
+        
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .button-secondary {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+            margin-left: 10px;
+        }
+        
+        .button-secondary:hover {
+            background: #edf2f7;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .results {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .result-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .password-input {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #a0aec0;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+        }
+        
+        .error {
+            color: #e53e3e;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+            font-weight: 500;
+        }
+        
+        .success {
+            color: #38a169;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+        
+        .admin-badge {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        .user-badge {
+            background: #bee3f8;
+            color: #2c5282;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        .instructions {
+            background: #fffaf0;
+            border-left: 4px solid #dd6b20;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 14px;
+        }
+        
+        .share-box {
+            background: #ebf8ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid #bee3f8;
+        }
+        
+        .admin-pin-input {
+            font-size: 24px;
+            letter-spacing: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        
+        .assignment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .assignment-table th {
+            background: #4299e1;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .assignment-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .assignment-table tr:hover {
+            background: #f7fafc;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+        
+        .status-done {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .password-badge {
+            background: #e9d8fd;
+            color: #553c9a;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 2px;
+        }
+        
+        .family-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 5px;
+        }
+        
+        .family-1 { background: #fed7d7; color: #9b2c2c; }
+        .family-2 { background: #c6f6d5; color: #22543d; }
+        .family-3 { background: #bee3f8; color: #2c5282; }
+        .family-4 { background: #e9d8fd; color: #553c9a; }
+        .family-5 { background: #fed7e2; color: #97266d; }
+        .family-6 { background: #feebc8; color: #dd6b20; }
+        
+        .families-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .family-group {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .family-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .family-member {
+            padding: 8px 12px;
+            background: white;
+            margin: 5px 0;
+            border-radius: 6px;
+            border-left: 3px solid #4299e1;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .celebration {
+            animation: celebration 0.5s ease 3;
+        }
+        
+        @media (max-width: 850px) {
+            .container {
+                padding: 20px;
+                max-width: 95%;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .assignment-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .families-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sección 1: Elección de modo -->
+        <div id="section-mode" class="section active">
+            <h1>🎁 Amigo Secreto</h1>
+            <p class="subtitle">Sistema con grupos familiares para intercambios justos</p>
+            
+            <div class="input-group">
+                <div class="admin-badge">ADMINISTRADOR</div>
+                <p style="margin-bottom: 15px; color: #4a5568;">Crear intercambio con grupos familiares</p>
+                <button class="button" onclick="showAdminLogin()">Acceso Administrador</button>
+            </div>
+            
+            <div class="input-group">
+                <div class="user-badge">PARTICIPANTE</div>
+                <p style="margin-bottom: 15px; color: #4a5568;">Consultar mi asignación</p>
+                <button class="button button-secondary" onclick="showUserSection()">Ver mi regalo</button>
+            </div>
+            
+            <div class="instructions">
+                <strong>🎯 Novedad: Grupos Familiares</strong><br>
+                1. El administrador agrupa a los participantes por familias<br>
+                2. El sistema asegura que nadie le toque alguien de su misma familia<br>
+                3. Contraseñas automáticas de 4 dígitos<br>
+                4. Intercambio más justo y emocionante
+            </div>
+        </div>
+        
+        <!-- Sección 1.5: Login Administrador -->
+        <div id="section-admin-login" class="section">
+            <h1>🔐 Acceso Administrador</h1>
+            <p class="subtitle">Contraseña: 1234</p>
+            
+            <div class="input-group">
+                <label for="admin-pin">Ingresa la contraseña:</label>
+                <input type="password" id="admin-pin" class="admin-pin-input" placeholder="1234" maxlength="4" 
+                       inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                <div class="error" id="admin-error">Contraseña incorrecta</div>
+            </div>
+            
+            <button class="button" onclick="checkAdminPassword()">Acceder</button>
+            <button class="button button-secondary" onclick="showModeSection()">← Cancelar</button>
+        </div>
+        
+        <!-- Sección 2: Administrador - Crear intercambio con familias -->
+        <div id="section-admin" class="section">
+            <h1>👑 Configurar Intercambio</h1>
+            <p class="subtitle">Agrupa a los participantes por familias</p>
+            
+            <div class="input-group">
+                <label for="admin-title">Título del intercambio:</label>
+                <input type="text" id="admin-title" placeholder="Ej: Intercambio Navideño 2024">
+            </div>
+            
+            <div class="input-group">
+                <label>¿Cuántas familias/grupos hay?</label>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button class="button-secondary" onclick="changeFamilyCount(-1)">-</button>
+                    <input type="number" id="family-count" value="3" min="2" max="10" style="text-align: center; flex: 1;">
+                    <button class="button-secondary" onclick="changeFamilyCount(1)">+</button>
+                </div>
+                <small>Mínimo 2 familias para que funcione el intercambio</small>
+            </div>
+            
+            <div id="families-config">
+                <!-- Se generan dinámicamente las familias -->
+            </div>
+            
+            <div class="instructions">
+                <strong>📝 Instrucciones:</strong><br>
+                1. Establece cuántas familias hay en total<br>
+                2. En cada grupo, escribe los nombres de esa familia (uno por línea)<br>
+                3. El sistema asegurará que nadie regale dentro de su propia familia
+            </div>
+            
+            <button class="button" onclick="createExchangeWithFamilies()" id="generate-btn">
+                <span id="generate-text">🎲 Generar Asignaciones</span>
+                <span id="generate-loading" style="display:none;">
+                    <span class="loading"></span>Generando...
+                </span>
+            </button>
+            <button class="button button-secondary" onclick="showModeSection()">← Cancelar</button>
+        </div>
+        
+        <!-- Sección 3: Administrador - Ver asignaciones y contraseñas -->
+        <div id="section-admin-results" class="section">
+            <h1>📋 Panel de Administrador</h1>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <p class="subtitle" style="margin: 0;">Intercambio: <span id="exchange-title"></span></p>
+                <button class="button button-secondary" onclick="showShareSection()">Compartir</button>
+            </div>
+            
+            <div class="results">
+                <h3 style="margin-bottom: 15px;">🏠 Distribución por Familias</h3>
+                <div id="families-preview"></div>
+                
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">📊 Estado de Asignaciones</h3>
+                
+                <div style="margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap;">
+                    <div style="background: #c6f6d5; padding: 10px 15px; border-radius: 8px;">
+                        <strong>Total:</strong> <span id="total-count">0</span>
+                    </div>
+                    <div style="background: #fed7d7; padding: 10px 15px; border-radius: 8px;">
+                        <strong>Pendientes:</strong> <span id="pending-count">0</span>
+                    </div>
+                    <div style="background: #c6f6d5; padding: 10px 15px; border-radius: 8px;">
+                        <strong>Vistos:</strong> <span id="viewed-count">0</span>
+                    </div>
+                </div>
+                
+                <table class="assignment-table">
+                    <thead>
+                        <tr>
+                            <th>Persona</th>
+                            <th>Familia</th>
+                            <th>Regala a</th>
+                            <th>Contraseña</th>
+                            <th>Estado</th>
+                            <th>Último acceso</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assignments-table">
+                        <!-- Las filas se generan aquí -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="margin-top: 30px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="button" onclick="showShareSection()">🔗 Compartir Enlace</button>
+                <button class="button button-secondary" onclick="showFamiliesInfo()">👨‍👩‍👧‍👦 Ver Familias</button>
+                <button class="button button-secondary" onclick="createNewExchange()">🔄 Nuevo Intercambio</button>
+                <button class="button button-secondary" onclick="showModeSection()">← Salir</button>
+            </div>
+        </div>
+        
+        <!-- Sección 4: Administrador - Compartir enlace -->
+        <div id="section-share" class="section">
+            <h1>🔗 Compartir Enlace</h1>
+            <p class="subtitle">Envía este enlace a los participantes</p>
+            
+            <div class="share-box">
+                <label>Enlace para participantes:</label>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <input type="text" id="share-link" readonly style="flex: 1; background: white; cursor: pointer;">
+                    <button class="button" onclick="copyShareLink()" style="white-space: nowrap;">Copiar</button>
+                </div>
+                <div class="success" id="copy-success" style="margin-top: 10px;">¡Enlace copiado!</div>
+            </div>
+            
+            <div class="instructions">
+                <strong>📱 Cómo entregar las contraseñas:</strong><br>
+                1. Copia las contraseñas del panel anterior<br>
+                2. Entrégaselas a cada persona personalmente<br>
+                3. Diles que usen el enlace de arriba<br>
+                4. Seleccionen su nombre e ingresen la contraseña<br>
+                5. ¡Listo! Verán a quién les tocó regalar (siempre de otra familia)
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <button class="button" onclick="showAdminResults()">← Volver al Panel</button>
+                <button class="button button-secondary" onclick="showModeSection()">Salir</button>
+            </div>
+        </div>
+        
+        <!-- Sección 5: Usuario - Ver asignación -->
+        <div id="section-user-view" class="section">
+            <h1>🎯 Consultar mi Asignación</h1>
+            <p class="subtitle">Ingresa tus datos para ver a quién te tocó</p>
+            
+            <div class="input-group">
+                <label>Selecciona tu nombre:</label>
+                <select id="user-name-select" style="width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #e2e8f0; font-size: 16px;">
+                    <option value="">-- Selecciona tu nombre --</option>
+                </select>
+                <div class="error" id="name-error"></div>
+            </div>
+            
+            <div class="input-group">
+                <label>Tu contraseña de 4 dígitos:</label>
+                <div class="password-input">
+                    <input type="password" id="user-pin-input" placeholder="1234" maxlength="4" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    <button type="button" class="toggle-password" onclick="togglePassword('user-pin-input')">👁️</button>
+                </div>
+                <div class="error" id="pin-error"></div>
+                <div class="success" id="login-success" style="display: none;">✓ Credenciales correctas</div>
+            </div>
+            
+            <div style="margin-top: 25px;">
+                <button class="button" onclick="checkUserCredentials()">🔍 Ver mi asignación</button>
+                <button class="button button-secondary" onclick="showModeSection()">← Volver</button>
+            </div>
+            
+            <div id="assignment-result" class="results" style="display: none; margin-top: 30px;">
+                <h2 style="text-align: center; color: #2d3748; margin-bottom: 20px;">🎁 ¡Tu Amigo Secreto! 🎁</h2>
+                <div style="text-align: center; padding: 20px; background: white; border-radius: 15px; margin: 20px 0;">
+                    <div style="font-size: 18px; color: #718096; margin-bottom: 10px;">Te toca hacer un regalo a:</div>
+                    <div id="assignment-name" style="font-size: 36px; color: #2d3748; font-weight: bold; margin: 20px 0; padding: 20px; background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border-radius: 10px; border: 2px dashed #4299e1;">
+                        <!-- Nombre aquí -->
+                    </div>
+                    <div id="family-info" style="margin-top: 15px; font-size: 14px; color: #718096;">
+                        <!-- Información de familia aquí -->
+                    </div>
+                </div>
+                <div style="text-align: center; color: #718096; font-size: 14px; margin-top: 20px;">
+                    📅 Consultado: <span id="view-date"></span><br>
+                    🎯 <strong>Regla:</strong> ¡Nadie regala dentro de su propia familia!
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sección 6: Información de familias -->
+        <div id="section-families-info" class="section">
+            <h1>👨‍👩‍👧‍👦 Grupos Familiares</h1>
+            <p class="subtitle">Distribución de participantes por familias</p>
+            
+            <div id="families-display" class="families-container">
+                <!-- Se generan dinámicamente -->
+            </div>
+            
+            <div class="instructions">
+                <strong>📋 Regla del intercambio:</strong><br>
+                • Cada persona regala a alguien de una familia diferente<br>
+                • No se permiten regalos dentro de la misma familia<br>
+                • Esto hace el intercambio más emocionante y diverso
+            </div>
+            
+            <button class="button" onclick="showAdminResults()">← Volver al Panel</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let exchangeData = null;
+        const ADMIN_PASSWORD = "1234";
+        const FAMILY_COLORS = ['family-1', 'family-2', 'family-3', 'family-4', 'family-5', 'family-6'];
+        
+        // Cargar datos al iniciar
+        window.onload = function() {
+            loadExchangeData();
+            updateShareLink();
+            checkUrlParams();
+            generateFamilyInputs();
+        };
+        
+        function loadExchangeData() {
+            const saved = localStorage.getItem('secretSantaData');
+            if (saved) {
+                try {
+                    exchangeData = JSON.parse(saved);
+                } catch (e) {
+                    exchangeData = null;
+                }
+            }
+        }
+        
+        function saveExchangeData() {
+            if (exchangeData) {
+                localStorage.setItem('secretSantaData', JSON.stringify(exchangeData));
+            }
+        }
+        
+        // Generar inputs para familias
+        function generateFamilyInputs() {
+            const count = parseInt(document.getElementById('family-count').value);
+            const container = document.getElementById('families-config');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= count; i++) {
+                const colorClass = FAMILY_COLORS[(i-1) % FAMILY_COLORS.length];
+                const div = document.createElement('div');
+                div.className = 'family-group';
+                div.innerHTML = `
+                    <div class="family-title">
+                        <span class="family-badge ${colorClass}">Familia ${i}</span>
+                    </div>
+                    <textarea id="family-${i}" rows="4" placeholder="Nombres de la familia ${i} (uno por línea):
+Papá ${i}
+Mamá ${i}
+Hijo ${i}
+Hija ${i}"></textarea>
+                `;
+                container.appendChild(div);
+            }
+        }
+        
+        function changeFamilyCount(delta) {
+            const input = document.getElementById('family-count');
+            let value = parseInt(input.value) + delta;
+            if (value < 2) value = 2;
+            if (value > 10) value = 10;
+            input.value = value;
+            generateFamilyInputs();
+        }
+        
+        // Navegación entre secciones
+        function showModeSection() {
+            hideAllSections();
+            document.getElementById('section-mode').classList.add('active');
+        }
+        
+        function showAdminLogin() {
+            hideAllSections();
+            document.getElementById('section-admin-login').classList.add('active');
+            document.getElementById('admin-pin').focus();
+        }
+        
+        function showAdminSection() {
+            hideAllSections();
+            document.getElementById('section-admin').classList.add('active');
+        }
+        
+        function showAdminResults() {
+            hideAllSections();
+            if (exchangeData) {
+                updateAdminPanel();
+                document.getElementById('section-admin-results').classList.add('active');
+            } else {
+                showAdminSection();
+            }
+        }
+        
+        function showShareSection() {
+            hideAllSections();
+            document.getElementById('section-share').classList.add('active');
+            updateShareLink();
+        }
+        
+        function showUserSection() {
+            hideAllSections();
+            loadExchangeData();
+            if (exchangeData && exchangeData.participants && exchangeData.participants.length > 0) {
+                populateUserSelect();
+                document.getElementById('section-user-view').classList.add('active');
+            } else {
+                alert('No hay intercambio activo. Pide al administrador que cree uno primero.');
+                showModeSection();
+            }
+        }
+        
+        function showFamiliesInfo() {
+            hideAllSections();
+            displayFamiliesInfo();
+            document.getElementById('section-families-info').classList.add('active');
+        }
+        
+        function hideAllSections() {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+        }
+        
+        function checkAdminPassword() {
+            const pin = document.getElementById('admin-pin').value;
+            if (pin === ADMIN_PASSWORD) {
+                document.getElementById('admin-pin').value = '';
+                document.getElementById('admin-error').style.display = 'none';
+                
+                loadExchangeData();
+                
+                if (exchangeData && exchangeData.participants && exchangeData.participants.length > 0) {
+                    showAdminResults();
+                } else {
+                    showAdminSection();
+                }
+            } else {
+                document.getElementById('admin-error').style.display = 'block';
+                document.getElementById('admin-pin').value = '';
+                document.getElementById('admin-pin').focus();
+            }
+        }
+        
+        // Función para generar contraseña aleatoria de 4 dígitos
+        function generatePassword() {
+            return Math.floor(1000 + Math.random() * 9000).toString();
+        }
+        
+        // Crear intercambio con grupos familiares
+        async function createExchangeWithFamilies() {
+            const title = document.getElementById('admin-title').value.trim() || 'Intercambio Familiar';
+            const familyCount = parseInt(document.getElementById('family-count').value);
+            
+            // Recopilar nombres por familia
+            const families = {};
+            const allParticipants = [];
+            const familyNames = {};
+            
+            // Verificar que cada familia tenga al menos un miembro
+            for (let i = 1; i <= familyCount; i++) {
+                const familyText = document.getElementById(`family-${i}`).value.trim();
+                const members = familyText.split('\n')
+                    .map(name => name.trim())
+                    .filter(name => name.length > 0);
+                
+                if (members.length === 0) {
+                    alert(`La Familia ${i} no tiene miembros. Agrega al menos una persona.`);
+                    return;
+                }
+                
+                families[i] = members;
+                familyNames[i] = `Familia ${i}`;
+                
+                // Agregar a lista general con información de familia
+                members.forEach(name => {
+                    allParticipants.push({
+                        name: name,
+                        family: i,
+                        familyName: `Familia ${i}`
+                    });
+                });
+            }
+            
+            // Verificar que haya al menos 2 participantes
+            const totalParticipants = allParticipants.length;
+            if (totalParticipants < 2) {
+                alert('Debe haber al menos 2 participantes en total.');
+                return;
+            }
+            
+            // Verificar que haya al menos 2 familias con miembros
+            const familiesWithMembers = Object.keys(families).length;
+            if (familiesWithMembers < 2) {
+                alert('Debe haber al menos 2 familias diferentes para que funcione el intercambio.');
+                return;
+            }
+            
+            // Mostrar estado de carga
+            const generateBtn = document.getElementById('generate-btn');
+            const generateText = document.getElementById('generate-text');
+            const generateLoading = document.getElementById('generate-loading');
+            
+            generateBtn.disabled = true;
+            generateText.style.display = 'none';
+            generateLoading.style.display = 'inline';
+            
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // Generar contraseñas únicas
+            const passwords = {};
+            const accessLog = {};
+            const usedPasswords = new Set();
+            
+            allParticipants.forEach(participant => {
+                let password;
+                do {
+                    password = generatePassword();
+                } while (usedPasswords.has(password));
+                usedPasswords.add(password);
+                passwords[participant.name] = password;
+                accessLog[participant.name] = {
+                    viewed: false,
+                    lastAccess: null
+                };
+            });
+            
+            // ALGORITMO MEJORADO: Asignaciones evitando misma familia
+            let attempts = 0;
+            let success = false;
+            let assignments = {};
+            
+            while (!success && attempts < 500) {
+                success = true;
+                assignments = {};
+                
+                // Crear listas de dadores y receptores
+                let givers = [...allParticipants];
+                let receivers = [...allParticipants];
+                
+                // Mezclar receptores
+                for (let i = receivers.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [receivers[i], receivers[j]] = [receivers[j], receivers[i]];
+                }
+                
+                // Verificar asignaciones
+                for (let i = 0; i < givers.length; i++) {
+                    const giver = givers[i];
+                    const receiver = receivers[i];
+                    
+                    // Condiciones inválidas:
+                    // 1. Misma persona
+                    // 2. Misma familia
+                    if (giver.name === receiver.name || giver.family === receiver.family) {
+                        success = false;
+                        break;
+                    }
+                }
+                
+                // Si las condiciones se cumplen, crear asignaciones
+                if (success) {
+                    for (let i = 0; i < givers.length; i++) {
+                        assignments[givers[i].name] = {
+                            receiver: receivers[i].name,
+                            receiverFamily: receivers[i].family,
+                            receiverFamilyName: receivers[i].familyName,
+                            timestamp: new Date().toISOString()
+                        };
+                    }
+                }
+                
+                attempts++;
+            }
+            
+            // Si no se logró después de muchos intentos, intentar algoritmo más complejo
+            if (!success) {
+                assignments = {};
+                // Segundo intento: algoritmo de emparejamiento por familias
+                success = complexFamilyMatching(allParticipants, assignments);
+            }
+            
+            if (!success) {
+                alert('No se pudo generar el intercambio. Es posible que la distribución de familias no permita un intercambio justo. Intenta con más familias o redistribuye los miembros.');
+                generateBtn.disabled = false;
+                generateText.style.display = 'inline';
+                generateLoading.style.display = 'none';
+                return;
+            }
+            
+            // Guardar datos
+            exchangeData = {
+                title: title,
+                participants: allParticipants.map(p => p.name),
+                participantsDetail: allParticipants,
+                families: families,
+                familyNames: familyNames,
+                assignments: assignments,
+                passwords: passwords,
+                accessLog: accessLog,
+                createdAt: new Date().toISOString()
+            };
+            
+            saveExchangeData();
+            
+            // Restaurar botón
+            generateBtn.disabled = false;
+            generateText.style.display = 'inline';
+            generateLoading.style.display = 'none';
+            
+            // Mostrar panel de resultados
+            showAdminResults();
+        }
+        
+        // Algoritmo complejo para emparejamiento por familias
+        function complexFamilyMatching(participants, assignments) {
+            // Agrupar por familia
+            const byFamily = {};
+            participants.forEach(p => {
+                if (!byFamily[p.family]) byFamily[p.family] = [];
+                byFamily[p.family].push(p);
+            });
+            
+            const families = Object.keys(byFamily);
+            
+            // Crear matriz de posibilidades
+            let availableReceivers = [...participants];
+            let givers = [...participants];
+            
+            // Mezclar dadores
+            givers = givers.sort(() => Math.random() - 0.5);
+            
+            for (let giver of givers) {
+                // Filtrar receptores disponibles que no sean de la misma familia
+                const possibleReceivers = availableReceivers.filter(r => 
+                    r.name !== giver.name && r.family !== giver.family
+                );
+                
+                if (possibleReceivers.length === 0) {
+                    return false; // No hay receptores válidos
+                }
+                
+                // Elegir un receptor aleatorio
+                const receiver = possibleReceivers[Math.floor(Math.random() * possibleReceivers.length)];
+                
+                // Crear asignación
+                assignments[giver.name] = {
+                    receiver: receiver.name,
+                    receiverFamily: receiver.family,
+                    receiverFamilyName: receiver.familyName,
+                    timestamp: new Date().toISOString()
+                };
+                
+                // Remover receptor de disponibles
+                availableReceivers = availableReceivers.filter(r => r.name !== receiver.name);
+            }
+            
+            return true;
+        }
+        
+        // Actualizar panel de administrador
+        function updateAdminPanel() {
+            if (!exchangeData) return;
+            
+            document.getElementById('exchange-title').textContent = exchangeData.title;
+            
+            // Mostrar vista previa de familias
+            displayFamiliesPreview();
+            
+            const participants = exchangeData.participantsDetail || exchangeData.participants.map(name => ({
+                name: name,
+                family: 1,
+                familyName: 'Sin familia'
+            }));
+            
+            const tableBody = document.getElementById('assignments-table');
+            tableBody.innerHTML = '';
+            
+            let total = participants.length;
+            let viewed = 0;
+            let pending = 0;
+            
+            participants.forEach(participant => {
+                const name = participant.name;
+                const family = participant.family;
+                const familyName = participant.familyName || `Familia ${family}`;
+                const assignment = exchangeData.assignments[name];
+                const password = exchangeData.passwords[name];
+                const access = exchangeData.accessLog[name];
+                
+                const viewedStatus = access && access.viewed;
+                if (viewedStatus) viewed++;
+                else pending++;
+                
+                const colorClass = FAMILY_COLORS[(family-1) % FAMILY_COLORS.length];
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${name}</strong></td>
+                    <td><span class="family-badge ${colorClass}">${familyName}</span></td>
+                    <td>${assignment.receiver}</td>
+                    <td><span class="password-badge">${password}</span></td>
+                    <td>
+                        <span class="status-badge ${viewedStatus ? 'status-done' : 'status-pending'}">
+                            ${viewedStatus ? '✓ Visto' : '⏳ Pendiente'}
+                        </span>
+                    </td>
+                    <td>${access.lastAccess ? new Date(access.lastAccess).toLocaleString('es-ES') : 'Nunca'}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Actualizar contadores
+            document.getElementById('total-count').textContent = total;
+            document.getElementById('pending-count').textContent = pending;
+            document.getElementById('viewed-count').textContent = viewed;
+        }
+        
+        // Mostrar vista previa de familias
+        function displayFamiliesPreview() {
+            const container = document.getElementById('families-preview');
+            container.innerHTML = '';
+            
+            if (!exchangeData.families) return;
+            
+            const families = exchangeData.families;
+            const familyNames = exchangeData.familyNames || {};
+            
+            Object.keys(families).forEach((familyId, index) => {
+                const members = families[familyId];
+                const colorClass = FAMILY_COLORS[index % FAMILY_COLORS.length];
+                const familyName = familyNames[familyId] || `Familia ${familyId}`;
+                
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.innerHTML = `
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <span class="family-badge ${colorClass}">${familyName}</span>
+                        <span style="margin-left: 10px; color: #718096; font-size: 13px;">
+                            (${members.length} ${members.length === 1 ? 'miembro' : 'miembros'})
+                        </span>
+                    </div>
+                    <div style="color: #4a5568; font-size: 14px;">
+                        ${members.join(', ')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        // Mostrar información detallada de familias
+        function displayFamiliesInfo() {
+            const container = document.getElementById('families-display');
+            container.innerHTML = '';
+            
+            if (!exchangeData.families) return;
+            
+            const families = exchangeData.families;
+            const familyNames = exchangeData.familyNames || {};
+            
+            Object.keys(families).forEach((familyId, index) => {
+                const members = families[familyId];
+                const colorClass = FAMILY_COLORS[index % FAMILY_COLORS.length];
+                const familyName = familyNames[familyId] || `Familia ${familyId}`;
+                
+                const div = document.createElement('div');
+                div.className = 'family-group';
+                div.innerHTML = `
+                    <div class="family-title">
+                        <span class="family-badge ${colorClass}">${familyName}</span>
+                        <span style="color: #718096; font-size: 12px;">${members.length} ${members.length === 1 ? 'miembro' : 'miembros'}</span>
+                    </div>
+                    <div>
+                        ${members.map(member => `
+                            <div class="family-member">
+                                ${member}
+                                ${exchangeData.assignments[member] ? 
+                                    `<div style="font-size: 11px; color: #718096; margin-top: 3px;">
+                                        → Regala a: <strong>${exchangeData.assignments[member].receiver}</strong>
+                                    </div>` : ''
+                                }
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        // Compartir enlace
+        function updateShareLink() {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const userUrl = baseUrl + '?mode=user';
+            document.getElementById('share-link').value = userUrl;
+        }
+        
+        function copyShareLink() {
+            const link = document.getElementById('share-link');
+            link.select();
+            link.setSelectionRange(0, 99999);
+            
+            navigator.clipboard.writeText(link.value)
+                .then(() => {
+                    const success = document.getElementById('copy-success');
+                    success.style.display = 'block';
+                    setTimeout(() => {
+                        success.style.display = 'none';
+                    }, 3000);
+                })
+                .catch(err => {
+                    console.error('Error al copiar:', err);
+                });
+        }
+        
+        // Funciones para usuario
+        function populateUserSelect() {
+            const select = document.getElementById('user-name-select');
+            if (!select || !exchangeData) return;
+            
+            select.innerHTML = '<option value="">-- Selecciona tu nombre --</option>';
+            
+            const participants = exchangeData.participantsDetail || exchangeData.participants.map(name => ({
+                name: name,
+                family: 1
+            }));
+            
+            participants.forEach(participant => {
+                const option = document.createElement('option');
+                option.value = participant.name;
+                option.textContent = participant.name;
+                select.appendChild(option);
+            });
+        }
+        
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const button = input.nextElementSibling;
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = '👁️‍🗨️';
+            } else {
+                input.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+        
+        function checkUserCredentials() {
+            const name = document.getElementById('user-name-select').value;
+            const pin = document.getElementById('user-pin-input').value;
+            
+            // Limpiar mensajes anteriores
+            document.getElementById('name-error').style.display = 'none';
+            document.getElementById('pin-error').style.display = 'none';
+            document.getElementById('login-success').style.display = 'none';
+            
+            if (!name) {
+                document.getElementById('name-error').textContent = 'Selecciona tu nombre';
+                document.getElementById('name-error').style.display = 'block';
+                return;
+            }
+            
+            if (!pin || pin.length !== 4) {
+                document.getElementById('pin-error').textContent = 'La contraseña debe tener 4 dígitos';
+                document.getElementById('pin-error').style.display = 'block';
+                return;
+            }
+            
+            // Verificar credenciales
+            const correctPassword = exchangeData.passwords[name];
+            if (pin !== correctPassword) {
+                document.getElementById('pin-error').textContent = 'Contraseña incorrecta';
+                document.getElementById('pin-error').style.display = 'block';
+                return;
+            }
+            
+            // Credenciales correctas
+            document.getElementById('login-success').style.display = 'block';
+            
+            // Mostrar asignación después de breve pausa
+            setTimeout(() => showUserAssignment(name), 500);
+        }
+        
+        function showUserAssignment(name) {
+            const assignment = exchangeData.assignments[name];
+            
+            // Buscar información de la familia del receptor
+            const participants = exchangeData.participantsDetail || [];
+            const receiverInfo = participants.find(p => p.name === assignment.receiver);
+            const receiverFamily = receiverInfo ? receiverInfo.familyName || `Familia ${receiverInfo.family}` : 'Otra familia';
+            
+            // Buscar información de la familia del dador
+            const giverInfo = participants.find(p => p.name === name);
+            const giverFamily = giverInfo ? giverInfo.familyName || `Familia ${giverInfo.family}` : 'Tu familia';
+            
+            // Actualizar log de acceso
+            exchangeData.accessLog[name] = {
+                viewed: true,
+                lastAccess: new Date().toISOString()
+            };
+            saveExchangeData();
+            
+            // Mostrar resultado
+            document.getElementById('assignment-name').textContent = assignment.receiver;
+            document.getElementById('family-info').innerHTML = `
+                <div style="margin-top: 10px;">
+                    <span class="family-badge ${FAMILY_COLORS[(assignment.receiverFamily-1) % FAMILY_COLORS.length]}">
+                        ${receiverFamily}
+                    </span>
+                    <div style="margin-top: 8px; color: #38a169; font-size: 13px;">
+                        ✅ ¡Perfecto! Le tocarás a alguien de otra familia
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('view-date').textContent = new Date().toLocaleString('es-ES');
+            
+            // Mostrar sección de resultados
+            document.getElementById('assignment-result').style.display = 'block';
+            
+            // Desplazar hacia abajo para ver el resultado
+            document.getElementById('assignment-result').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Función para crear nuevo intercambio
+        function createNewExchange() {
+            if (confirm('¿Estás seguro de que quieres crear un nuevo intercambio? Se perderán todos los datos actuales.')) {
+                exchangeData = null;
+                localStorage.removeItem('secretSantaData');
+                // Limpiar campos
+                document.getElementById('admin-title').value = '';
+                document.getElementById('family-count').value = 3;
+                generateFamilyInputs();
+                showAdminSection();
+            }
+        }
+        
+        // Manejar parámetros de URL
+        function checkUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            const mode = params.get('mode');
+            
+            if (mode === 'user') {
+                showUserSection();
+            } else if (mode === 'admin') {
+                showAdminLogin();
+            }
+        }
+        
+        // Eventos de teclado
+        document.getElementById('admin-pin').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAdminPassword();
+            }
+        });
+        
+        document.getElementById('user-pin-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkUserCredentials();
+            }
+        });
+    </script>
+</body>
+</html>
